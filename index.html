@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Wealthfolio</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a1715">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    //@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@300;400;500&display=swap');
+
+    :root {
+      --bg: #f9f7f4;
+      --surface: #ffffff;
+      --surface2: #f2efe9;
+      --border: #e8e3db;
+      --text: #1a1715;
+      --text2: #6b6457;
+      --text3: #a89e93;
+      --accent: #d97757;
+      /* Claude 橘 */
+      --accent-soft: #fdeee8;
+      --danger: #c0392b;
+      --danger-soft: #fde8e6;
+      --success: #1d7a4f;
+      --success-soft: #d9f0e6;
+      --warning: #b07800;
+      --warning-soft: #fef3d0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+      --radius: 14px;
+      --radius-s: 8px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .refresh-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 14px;
+      transition: all .2s;
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface2);
+      color: var(--accent);
+    }
+
+    .refresh-btn.spinning {
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex;
+      gap: 0;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 10px 0 12px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+      color: var(--text3);
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── Content ── */
+    .content {
+      padding: 20px 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      animation: fadeIn .25s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* ── KPI row ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 500;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .kpi-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .kpi-val.up {
+      color: var(--up);
+    }
+
+    .kpi-val.down {
+      color: var(--down);
+    }
+
+    /* ── Allocation bar ── */
+    .alloc-bar-wrap {
+      margin-bottom: 12px;
+    }
+
+    .alloc-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface2);
+      display: flex;
+      overflow: hidden;
+      gap: 2px;
+      margin: 8px 0;
+    }
+
+    .alloc-seg {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .6s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .seg-tw {
+      background: var(--accent);
+    }
+
+    .seg-us {
+      background: var(--accent2);
+    }
+
+    .seg-cash {
+      background: var(--border);
+    }
+
+    .alloc-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ── Stock list ── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin: 18px 0 8px;
+    }
+
+    .stock-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-s);
+      padding: 12px 14px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .stock-ticker {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      min-width: 80px;
+      color: var(--text);
+    }
+
+    .stock-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stock-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .stock-change {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .stock-change.up {
+      background: var(--up-bg);
+      color: var(--up);
+    }
+
+    .stock-change.down {
+      background: var(--down-bg);
+      color: var(--down);
+    }
+
+    .stock-change.flat {
+      background: var(--surface2);
+      color: var(--text3);
+    }
+
+    .stock-pnl {
+      font-size: 12px;
+    }
+
+    .stock-pnl.up {
+      color: var(--up);
+    }
+
+    .stock-pnl.down {
+      color: var(--down);
+    }
+
+    /* ── Loan calculator ── */
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inp {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-s);
+      padding: 10px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .inp:focus {
+      border-color: var(--accent);
+    }
+
+    .inp-unit {
+      font-size: 12px;
+      color: var(--text3);
+      white-space: nowrap;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .result-box {
+      background: var(--surface2);
+      border-radius: var(--radius-s);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .result-box .r-label {
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .result-box .r-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .result-box.highlight {
+      background: var(--accent);
+    }
+
+    .result-box.highlight .r-label {
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .result-box.highlight .r-val {
+      color: #fff;
+    }
+
+    .warn-box {
+      background: #fff8ed;
+      border: 1px solid #f5d88e;
+      border-radius: var(--radius-s);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #b07a00;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .warn-box.show {
+      display: block;
+    }
+
+    /* ── Compound sim ── */
+    .chart-wrap {
+      height: 200px;
+      position: relative;
+      margin: 12px 0 4px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .sim-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .sim-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .sim-leg-dot {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .slider-wrap {
+      margin-bottom: 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type=range] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+
+    .slider-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      min-width: 44px;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .sim-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* ── Holdings detail ── */
+    .market-toggle {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mkt-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-s);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      transition: all .2s;
+    }
+
+    .mkt-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-s);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity .2s;
+    }
+
+    .add-btn:hover {
+      opacity: .88;
+    }
+
+    .add-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .holdings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .holdings-table th {
+      font-size: 10px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text3);
+      font-weight: 500;
+      padding: 6px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .holdings-table th:first-child {
+      text-align: left;
+    }
+
+    .holdings-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .holdings-table td:first-child {
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .holdings-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .3);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 24px 20px 36px;
+      transform: translateY(20px);
+      transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .modal-overlay.show .modal {
+      transform: none;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
+      color: #fff;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s;
+      z-index: 300;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Loading ── */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin .7s linear infinite;
+    }
+
+    .loading p {
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <span class="app-title">Investment</span>
+      <button class="refresh-btn" id="refreshBtn" onclick="loadData()" title="重新整理">↻</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="0" onclick="switchTab(0)">🅞</button>
+      <button class="nav-btn" data-tab="1" onclick="switchTab(1)">●</button>
+      <button class="nav-btn" data-tab="2" onclick="switchTab(2)">🅒</button>
+      <button class="nav-btn" data-tab="3" onclick="switchTab(3)">✦</button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══════════════ TAB 0: Overview ═══════════════ -->
+  <div class="content" id="tab0">
+    <div id="overviewContent">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>載入資料中…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 1: Loan Calc ═══════════════ -->
+  <div class="content" id="tab1" style="display:none">
+    <div class="card">
+      <div class="card-label">借貸計算機</div>
+      <div class="input-group" style="margin-top:12px">
+        <label class="input-label">信貸金額</label>
+        <div class="input-row">
+          <input class="inp" type="number" id="lAmount" placeholder="100" step="10">
+          <span class="inp-unit">萬</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">年利率</label>
+        <div class="input-row">
+          <input class="inp" type="number" id="lRate" placeholder="2.88" step="0.01">
+          <span class="inp-unit">%</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">年期</label>
+        <div class="input-row">
+          <input class="inp" type="number" id="lYears" placeholder="7" step="1">
+          <span class="inp-unit">年</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">月收入</label>
+        <div class="input-row">
+          <input class="inp" type="number" id="lIncome" placeholder="60000" step="1000">
+          <span class="inp-unit">元</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">月生活費 ＋ 備用金</label>
+        <div class="input-row">
+          <input class="inp" type="number" id="lLiving" placeholder="30000" step="1000">
+          <span class="inp-unit">元</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="result-grid">
+        <div class="result-box highlight">
+          <div class="r-label">月還款</div>
+          <div class="r-val" id="rMonthly">—</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">總還款</div>
+          <div class="r-val" id="rTotal">—</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">可再投資/月</div>
+          <div class="r-val" id="rReinvest">—</div>
+        </div>
+      </div>
+      <div class="warn-box" id="warnBox">⚠ 報酬率需高於貸款利率才有正槓桿效益</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 2: Compound Sim ═══════════════ -->
+  <div class="content" id="tab2" style="display:none">
+    <div class="card">
+      <div class="card-label">複利模擬</div>
+
+      <div class="slider-wrap" style="margin-top:12px">
+        <label class="input-label">一次投入 (萬)</label>
+        <div class="slider-row">
+          <input type="range" id="simAllIn" min="0" max="300" step="5" value="100" oninput="updateSim()">
+          <span class="slider-val" id="simAllInVal">100</span>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <label class="input-label">每月定投 (元)</label>
+        <div class="slider-row">
+          <input type="range" id="simMonthly" min="0" max="60000" step="1000" value="10000" oninput="updateSim()">
+          <span class="slider-val" id="simMonthlyVal">10,000</span>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <label class="input-label">年化報酬率 (%)</label>
+        <div class="slider-row">
+          <input type="range" id="simRate" min="1" max="20" step="0.5" value="12" oninput="updateSim()">
+          <span class="slider-val" id="simRateVal">12%</span>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <label class="input-label">年期</label>
+        <div class="slider-row">
+          <input type="range" id="simYears" min="1" max="30" step="1" value="7" oninput="updateSim()">
+          <span class="slider-val" id="simYearsVal">7 年</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="simChart"></canvas>
+      </div>
+      <div class="sim-legend">
+        <div class="sim-leg-item">
+          <div class="sim-leg-dot" style="background:var(--accent)"></div>一次投入
+        </div>
+        <div class="sim-leg-item">
+          <div class="sim-leg-dot" style="background:var(--accent2)"></div>月定投
+        </div>
+        <div class="sim-leg-item">
+          <div class="sim-leg-dot" style="background:#2a9d60"></div>合計
+        </div>
+      </div>
+
+      <div class="sim-results" style="margin-top:14px">
+        <div class="result-box">
+          <div class="r-label">一次投入</div>
+          <div class="r-val" id="simR1">—</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">月定投</div>
+          <div class="r-val" id="simR2">—</div>
+        </div>
+        <div class="result-box highlight">
+          <div class="r-label">合計</div>
+          <div class="r-val" id="simR3">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 3: Holdings ═══════════════ -->
+  <div class="content" id="tab3" style="display:none">
+    <div class="market-toggle">
+      <button class="mkt-btn active" id="mktTW" onclick="switchMarket('TW')">TW</button>
+      <button class="mkt-btn" id="mktUS" onclick="switchMarket('US')">US</button>
+    </div>
+    <div id="holdingsContent">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>載入中…</p>
+      </div>
+    </div>
+    <button class="add-btn" onclick="openAddModal()">＋ 更新持倉紀錄</button>
+  </div>
+
+  <!-- ═══════════════ ADD Modal ═══════════════ -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-title">
+        更新持倉紀錄
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="input-group">
+        <label class="input-label">股票代碼</label>
+        <input class="inp" type="text" id="addTicker" placeholder="e.g. 2330 或 AAPL" style="width:100%">
+      </div>
+      <div class="input-group">
+        <label class="input-label">最新總持有成本（元）</label>
+        <input class="inp" type="number" id="addCost" placeholder="目前的總持有成本" step="0.01" style="width:100%">
+      </div>
+      <div class="input-group">
+        <label class="input-label">最新總庫存股數</label>
+        <input class="inp" type="number" id="addShares" placeholder="目前的總持有數量" step="0.0001" style="width:100%">
+      </div>
+      <div style="font-size:11px; color:var(--text3); margin-bottom:16px; line-height: 1.4;">
+        *系統會自動比對現有庫存，幫你計算並登記差額(買入或賣出)到交易紀錄中。
+      </div>
+      <button class="add-btn" id="submitBtn" onclick="submitAdd()">確認更新</button>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────
+    // State
+    // ─────────────────────────────────────────────
+    let DATA = null;
+    let currentMarket = 'TW';
+
+    // ─────────────────────────────────────────────
+    // Data processing (Frontend Calculation)
+    // ─────────────────────────────────────────────
+    function processData() {
+      if (!DATA) return;
+      const calcMarket = (stocks) => {
+        let internalTotal = 0;
+        stocks.forEach(s => {
+          s.value = (!s.isError && s.price) ? s.price * s.shares : 0;
+          internalTotal += s.value;
+        });
+        stocks.forEach(s => {
+          s.avgCost = s.shares > 0 ? (s.cost / s.shares) : 0;
+          s.pnl = s.value - s.cost;
+          s.pnlPct = s.cost > 0 ? (s.pnl / s.cost) : 0;
+          s.alloc = internalTotal > 0 ? (s.value / internalTotal) : 0;
+        });
+        stocks.sort((a, b) => b.value - a.value);
+      };
+      calcMarket(DATA.twStocks);
+      calcMarket(DATA.usStocks);
+    }
+
+    // ─────────────────────────────────────────────
+    // Data loading
+    // ─────────────────────────────────────────────
+    function loadData() {
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.classList.add('spinning');
+      google.script.run
+        .withSuccessHandler(d => {
+          DATA = d;
+          processData();
+          if (btn) btn.classList.remove('spinning');
+          renderAll();
+        })
+        .withFailureHandler(e => {
+          if (btn) btn.classList.remove('spinning');
+          showToast('載入失敗：' + e.message);
+        })
+        .getData();
+    }
+
+    function renderAll() {
+      renderOverview();
+      prefillLoan();
+      renderHoldings();
+      updateSim();
+    }
+
+    // ─────────────────────────────────────────────
+    // Tab switching
+    // ─────────────────────────────────────────────
+    function switchTab(n) {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('tab' + i).style.display = i === n ? '' : 'none';
+        document.querySelector(`[data-tab="${i}"]`).classList.toggle('active', i === n);
+      }
+      if (n === 2) setTimeout(updateSim, 50);
+    }
+
+    // ─────────────────────────────────────────────
+    // TAB 0: Overview
+    // ─────────────────────────────────────────────
+    // Add global updateTarget function
+    window.updateTarget = function (val) {
+      localStorage.setItem('wealthfolio_target', val);
+      renderOverview();
+    };
+
+    function renderOverview() {
+      if (!DATA) return;
+      const { loan } = DATA;
+
+      const totalNow = Number(loan.totalNow) || 0;
+      const twVal = Number(loan.twVal) || 0;
+      const cash = Number(loan.cash) || 0;
+      const targetAmt = localStorage.getItem('wealthfolio_target') || 1000000;
+
+      let usValUSD = 0;
+      DATA.usStocks.forEach(s => { usValUSD += (!s.isError && s.price) ? s.price * s.shares : 0; });
+      const usVal = Number(loan.usVal) || (usValUSD * 32); // Fallback
+
+      const twPct = totalNow > 0 ? (twVal / totalNow * 100) : 0;
+      const usPct = totalNow > 0 ? (usVal * 30 / totalNow * 100) : 0;
+      const cashPct = totalNow > 0 ? (cash / totalNow * 100) : 0;
+
+      const allIn = (Number(loan.amount) || 0) * 10000;
+      const rate = 0.05;
+      const years = 7;
+      const r12 = rate / 12;
+      const months = years * 12;
+
+      const reinvest = (Number(loan.income) || 0) - (Number(loan.living) || 0) - (Number(loan.monthly) || 0);
+      const mInvest = reinvest > 0 ? reinvest : 0;
+
+      const total7yAllIn = allIn * Math.pow(1 + rate, years);
+      const total7yMonthly = mInvest > 0 ? mInvest * (Math.pow(1 + r12, months) - 1) / r12 * (1 + r12) : 0;
+      const sim7y = total7yAllIn + total7yMonthly;
+
+      document.getElementById('overviewContent').innerHTML = `
+    <!-- Total & Progress -->
+    <div class="card" style="padding: 22px 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 14px;">
+        <div>
+          <div class="card-label">總資產現值</div>
+          <div class="card-value">${fmt(totalNow)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="card-label" style="margin-bottom:4px;">目標金額</div>
+          <input type="number" value="${targetAmt}" onchange="updateTarget(this.value)" style="width:100px; text-align:right; font-family:'DM Mono', monospace; font-size:16px; border:none; border-bottom:1px solid var(--border); background:transparent; color:var(--text); outline:none;">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px;">
+        ${Array.from({ length: 20 }).map((_, i) => {
+        const filled = (totalNow / targetAmt) * 20 > i;
+        return `<div style="height: 18px; border-radius: 4px; background: ${filled ? 'var(--accent)' : 'var(--surface2)'}; transition: background 0.3s;"></div>`;
+      }).join('')}
+      </div>
+      <div style="font-size: 11px; color: var(--text3); text-align: right;">
+        達成率 ${((totalNow / targetAmt) * 100).toFixed(1)}%
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">台股現值</div>
+        <div class="kpi-val">${fmtM(twVal)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">美股現值 (USD)</div>
+        <div class="kpi-val">$${fmt(usValUSD)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">虛擬貨幣</div>
+        <div class="kpi-val">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">現金</div>
+        <div class="kpi-val">${fmtM(cash)}</div>
+      </div>
+    </div>
+
+    <!-- Allocation bar -->
+    <div class="card alloc-bar-wrap">
+      <div class="card-label">資產配置</div>
+      <div class="alloc-bar" style="margin-top:10px">
+        <div class="alloc-seg seg-tw"  style="width:${twPct}%"></div>
+        <div class="alloc-seg seg-us"  style="width:${usPct}%"></div>
+        <div class="alloc-seg seg-cash" style="width:${cashPct}%"></div>
+      </div>
+      <div class="alloc-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>台股 ${twPct.toFixed(1)}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>美股 ${usPct.toFixed(1)}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div>現金 ${cashPct.toFixed(1)}%</div>
+      </div>
+    </div>
+
+    <!-- Horizontal Holdings -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start;">
+      <div>
+        <div class="section-title">台股持倉</div>
+        ${DATA.twStocks.slice(0, 4).map(s => stockRowCompact(s)).join('')}
+      </div>
+      <div>
+        <div class="section-title">美股持倉</div>
+        ${DATA.usStocks.slice(0, 4).map(s => stockRowCompact(s)).join('')}
+      </div>
+    </div>
+  `;
+    }
+
+    function stockRowCompact(s) {
+      const alloc = (Number(s.alloc) * 100 || 0).toFixed(1);
+      const pnl = Number(s.pnlPct) * 100 || 0;
+      const priceStr = s.isError ? 'N/A' : fmtP(s.price);
+      const displayName = s.name ? `<div style="font-size:10px; color:var(--text2); margin-top: 2px;">${s.name}</div>` : '';
+
+      // 正負紅綠表示法 (台股慣例：紅漲綠跌)
+      const colorStyle = pnl >= 0 ? 'var(--danger)' : 'var(--success)';
+
+      return `
+    <div class="stock-item" style="flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px;">
+      <div style="display:flex; justify-content:space-between; width:100%;">
+        <div class="stock-ticker" style="font-size:12px;">${s.ticker}${displayName}</div>
+        <div class="stock-price" style="font-size:12px;">${priceStr}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; width:100%; font-size: 11px;">
+        <span style="color:var(--text3)">損益 <span style="color: ${colorStyle}; font-weight:600;">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span></span>
+        <span style="color:var(--text3)">佔比 <span style="color:var(--text); font-weight:500;">${alloc}%</span></span>
+      </div>
+    </div>`;
+    }
+
+    // ─────────────────────────────────────────────
+    // TAB 1: Loan calculator
+    // ─────────────────────────────────────────────
+    function prefillLoan() {
+      if (!DATA) return;
+      const { loan } = DATA;
+      setVal('lAmount', loan.amount);
+      setVal('lRate', ((Number(loan.rate) || 0) * 100).toFixed(2));  // 小數→%
+      setVal('lYears', loan.years);
+      setVal('lIncome', loan.income);
+      setVal('lLiving', loan.living);
+      calcLoan();
+    }
+
+    ['lAmount', 'lRate', 'lYears', 'lIncome', 'lLiving'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcLoan);
+    });
+
+    function calcLoan() {
+      // 使用解構賦值或明確檢查
+      const amountVal = parseFloat(document.getElementById('lAmount').value) || 0;
+      const rateVal = parseFloat(document.getElementById('lRate').value) || 0;
+      const yearsVal = parseFloat(document.getElementById('lYears').value) || 0;
+
+      const A = amountVal * 10000;
+      const r = rateVal / 100 / 12;
+      const n = yearsVal * 12;
+
+      let monthly = 0;
+
+      if (A > 0 && n > 0) {
+        if (r > 0) {
+          // 標準等額本息公式
+          const x = Math.pow(1 + r, n);
+          monthly = (A * r * x) / (x - 1);
+        } else {
+          // 無利息貸款特殊處理
+          monthly = A / n;
+        }
+      }
+
+      const total = monthly * n;
+      const income = parseFloat(document.getElementById('lIncome').value) || 0;
+      const living = parseFloat(document.getElementById('lLiving').value) || 0;
+      const reinvest = income - living - monthly;
+
+      // 顯示邏輯
+      // 使用內建的數字格式化工具
+      const formatter = new Intl.NumberFormat('zh-TW', {
+        style: 'decimal',
+        maximumFractionDigits: 0, // 不顯示小數點（若要顯示到個位數）
+      });
+
+      document.getElementById('rMonthly').textContent = formatter.format(monthly);
+      document.getElementById('rTotal').textContent = formatter.format(total);
+      document.getElementById('rReinvest').textContent = formatter.format(reinvest);
+    }
+
+    // ─────────────────────────────────────────────
+    // TAB 2: Compound simulation + mini chart
+    // ─────────────────────────────────────────────
+    function updateSim() {
+      const allIn = parseFloat(document.getElementById('simAllIn').value) * 10000;
+      const monthly = parseFloat(document.getElementById('simMonthly').value);
+      const rate = parseFloat(document.getElementById('simRate').value) / 100;
+      const years = parseInt(document.getElementById('simYears').value);
+
+      document.getElementById('simAllInVal').textContent = fmt(allIn / 10000) + '';
+      document.getElementById('simMonthlyVal').textContent = fmtK(monthly);
+      document.getElementById('simRateVal').textContent = rate * 100 + '%';
+      document.getElementById('simYearsVal').textContent = years + ' 年';
+
+      // Compute yearly values
+      const pts = [];
+      for (let y = 0; y <= years; y++) {
+        const v1 = allIn * Math.pow(1 + rate, y);
+        const r12 = rate / 12;
+        const months = y * 12;
+        const v2 = months > 0 ? monthly * (Math.pow(1 + r12, months) - 1) / r12 * (1 + r12) : 0;
+        pts.push({ y, v1, v2, tot: v1 + v2 });
+      }
+
+      const last = pts[pts.length - 1];
+      document.getElementById('simR1').textContent = fmtM(last.v1);
+      document.getElementById('simR2').textContent = fmtM(last.v2);
+      document.getElementById('simR3').textContent = fmtM(last.tot);
+
+      drawChart(pts);
+    }
+
+    function drawChart(pts) {
+      const canvas = document.getElementById('simChart');
+      // 確保 Canvas 有基底寬高，避免報錯
+      const W = canvas.offsetWidth || 340;
+      const H = canvas.offsetHeight || 200;
+
+      // 處理 Retina 高分屏模糊問題
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // 計算邏輯
+      const maxV = Math.max(...pts.map(p => p.tot), 1) * 1.1; // 加上預留空間，避免頂滿
+      const pad = { l: 35, r: 10, t: 35, b: 25 }; // 增加 padding 給 Y 軸文字和圖例
+      const cW = W - pad.l - pad.r;
+      const cH = H - pad.t - pad.b;
+
+      const xOf = i => pad.l + (i / Math.max(pts.length - 1, 1)) * cW;
+      const yOf = v => pad.t + cH - (v / maxV) * cH;
+
+      // 1. 先畫 Grid 背景 & Y 軸標籤
+      ctx.save(); // 保存當前狀態
+
+      // 取得 CSS 變數顏色，若無則預設灰色
+      const borderColor = getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e0e0e0';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#9e9b93'; // 文字顏色
+      ctx.font = '10px "DM Mono", monospace';
+      ctx.textAlign = 'right'; // Y 軸文字靠右
+
+      [0, .25, .5, .75, 1].forEach(f => {
+        const yPos = yOf(maxV * f); // 使用 yOf 保持邏輯一致
+
+        // 畫橫線
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yPos);
+        ctx.lineTo(pad.l + cW, yPos);
+        ctx.stroke();
+
+        // 計算對應的數值並格式化
+        const val = maxV * f;
+        let label = "";
+        if (val >= 1000000) {
+          label = (val / 1000000).toFixed(1) + 'M';
+        } else if (val >= 1000) {
+          label = (val / 1000).toFixed(0) + 'K';
+        } else {
+          label = val.toFixed(0);
+        }
+
+        // 在橫線旁邊印出數字 (位移至線的左側)
+        if (f >= 0) {
+          ctx.fillText(label, pad.l - 5, yPos + 3);
+        }
+      });
+      ctx.restore(); // 恢復狀態，避免影響後續繪圖
+
+
+      // 2. 定義畫線函式
+      const drawLine = (key, color) => {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5; // 加粗一點更明顯
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        pts.forEach((p, i) => {
+          const x = xOf(i), y = yOf(p[key]);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 定義顏色變數
+      const colorV1 = '#b07800'; // 黃色：單筆投入
+      const colorV2 = '#c0392b'; // 紅色：定期定額
+      const colorTot = '#d97757'; // 橙色：總計
+
+      // 3. 執行畫線 (確保線在最上面)
+      drawLine('v1', colorV1);
+      drawLine('v2', colorV2);
+      drawLine('tot', colorTot);
+
+
+      // 4. 畫 X 軸標籤 (年份)
+      ctx.save();
+      ctx.fillStyle = '#9e9b93';
+      ctx.font = '10px "DM Mono", monospace';
+      ctx.textAlign = 'center';
+
+      // 確保年份不會擠在一起，最多印 6 個標籤
+      const step = Math.ceil(pts.length / 5);
+      pts.forEach((p, i) => {
+        if (i % step === 0 || i === pts.length - 1) {
+          ctx.fillText('Y' + p.y, xOf(i), H - 5);
+        }
+      });
+      ctx.restore();
+
+
+      // 5. 畫圖例 (Legend) - 在左上角預留空間畫上顏色小標
+      ctx.save();
+      const legendX = pad.l;
+      const legendY = 15;
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+
+      const items = [
+        { color: colorV1, text: '現有資金' },
+        { color: colorV2, text: '定期定額' },
+        { color: colorTot, text: '預估總值' }
+      ];
+
+      items.forEach((item, i) => {
+        const x = legendX + i * 80; // 每個項目間隔 80px
+        // 畫顏色色塊
+        ctx.fillStyle = item.color;
+        ctx.fillRect(x, legendY - 8, 12, 8);
+        // 畫文字
+        ctx.fillStyle = '#666'; // 圖例文字顏色
+        ctx.fillText(item.text, x + 18, legendY);
+      });
+      ctx.restore();
+    }
+
+    // ─────────────────────────────────────────────
+    // TAB 3: Holdings
+    // ─────────────────────────────────────────────
+    function switchMarket(m) {
+      currentMarket = m;
+      document.getElementById('mktTW').classList.toggle('active', m === 'TW');
+      document.getElementById('mktUS').classList.toggle('active', m === 'US');
+      renderHoldings();
+    }
+
+    function renderHoldings() {
+      if (!DATA) return;
+      const stocks = currentMarket === 'TW' ? DATA.twStocks : DATA.usStocks;
+      const totalVal = Number(currentMarket === 'TW' ? DATA.loan.twVal : DATA.loan.usVal) || 0;
+
+      document.getElementById('holdingsContent').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:10px">
+      <div class="kpi">
+        <div class="kpi-label">總現值</div>
+        <div class="kpi-val">${fmtM(totalVal)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">持倉數</div>
+        <div class="kpi-val">${stocks.length} 檔</div>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 8px; overflow-x:auto">
+      <table class="holdings-table">
+        <thead>
+          <tr>
+            <th>代碼</th>
+            <th>現價</th>
+            <th>均成本</th>
+            <th>股數</th>
+            <th>損益%</th>
+            <th>配置</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${stocks.map(s => {
+        const pnl = Number(s.pnlPct) * 100 || 0;
+        const pnlCls = pnl >= 0 ? 'up' : 'down';
+        const alloc = (Number(s.alloc) * 100 || 0).toFixed(1);
+        const shares = Number(s.shares);
+        const sharesStr = shares % 1 === 0 ? shares.toFixed(0) : shares.toFixed(4);
+        const priceStr = s.isError ? 'N/A' : fmtP(s.price);
+        const displayName = s.name ? `<br><span style="font-size:9px; color:var(--text3); font-family:'DM Sans',sans-serif">${s.name}</span>` : '';
+
+        return `<tr>
+              <td style="line-height:1.2">${s.ticker}${displayName}</td>
+              <td>${priceStr}</td>
+              <td>${fmtP(s.avgCost)}</td>
+              <td>${sharesStr}</td>
+              <td class="${pnlCls}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</td>
+              <td>${alloc}%</td>
+            </tr>`;
+      }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <button class="add-btn" style="background:var(--text); margin-top:0; margin-bottom:10px" onclick="syncLedger()">⟳ 根據紀錄重新校正庫存</button>
+  `;
+    }
+
+    // ─────────────────────────────────────────────
+    // Add modal
+    // ─────────────────────────────────────────────
+    function openAddModal() {
+      document.getElementById('addModal').classList.add('show');
+      document.getElementById('addTicker').value = '';
+      document.getElementById('addCost').value = '';
+      document.getElementById('addShares').value = '';
+      document.getElementById('addTicker').focus();
+    }
+    function closeModal() {
+      document.getElementById('addModal').classList.remove('show');
+    }
+    document.getElementById('addModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    function submitAdd() {
+      const ticker = document.getElementById('addTicker').value.trim().toUpperCase();
+      const inputCost = parseFloat(document.getElementById('addCost').value);
+      const inputShares = parseFloat(document.getElementById('addShares').value);
+
+      if (!ticker || isNaN(inputCost) || isNaN(inputShares) || inputCost < 0 || inputShares < 0) {
+        showToast('請填寫完整資訊 (可填0)'); return;
+      }
+
+      const stocks = currentMarket === 'TW' ? DATA.twStocks : DATA.usStocks;
+      const existing = stocks.find(s => String(s.ticker).toUpperCase() === ticker);
+
+      const currCost = existing ? existing.cost : 0;
+      const currShares = existing ? existing.shares : 0;
+
+      const diffCost = inputCost - currCost;
+      const diffShares = inputShares - currShares;
+
+      if (diffCost === 0 && diffShares === 0) {
+        showToast('庫存無變動，不寫入紀錄'); return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = '處理中…';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false; btn.textContent = '確認更新';
+          closeModal();
+          showToast(res.status === 'updated' ? `✓ 已更新庫存 ${ticker}` : `✓ 已新增 ${ticker}`);
+          loadData();
+        })
+        .withFailureHandler(e => {
+          btn.disabled = false; btn.textContent = '確認更新';
+          showToast('寫入失敗：' + e.message);
+        })
+        .addBuyRecord(currentMarket, ticker, diffCost, diffShares);
+    }
+
+    function syncLedger() {
+      if (!confirm('將讀取 [台股/美股交易紀錄] 重新計算所有庫存與成本，這可能需要幾秒鐘。確定執行嗎？')) return;
+      showToast('校正中，請稍候...');
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast('✓ ' + res.msg);
+          loadData();
+        })
+        .withFailureHandler(e => {
+          showToast('校正失敗：' + e.message);
+        })
+        .syncLedger();
+    }
+
+    // ─────────────────────────────────────────────
+    // Utilities
+    // ─────────────────────────────────────────────
+    const nf0 = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 });
+    const nf2 = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+    function fmt(v) { return nf0.format(Number(v) || 0); }
+    function fmtP(v) { return nf2.format(Number(v) || 0); }
+    function fmtShort(v) {
+      v = Number(v) || 0;
+      return v >= 10000 ? (v / 10000).toFixed(1) + 'w' : nf0.format(v);
+    }
+    function fmtM(v) {
+      v = Number(v) || 0;
+      if (Math.abs(v) >= 1000000) return (v / 10000).toFixed(0) + '萬';
+      if (Math.abs(v) >= 10000) return (v / 10000).toFixed(1) + '萬';
+      return nf0.format(v);
+    }
+    function fmtK(v) {
+      v = Number(v) || 0;
+      return v >= 1000 ? (v / 1000).toFixed(0) + 'k' : String(v);
+    }
+    function setVal(id, v) { document.getElementById(id).value = v; }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ─────────────────────────────────────────────
+    // Init & PWA
+    // ─────────────────────────────────────────────
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .catch(err => console.log('SW registration failed: ', err));
+      });
+    }
+
+    window.onload = function () {
+      updateSim();
+      calcLoan();
+      loadData();
+    };
+  </script>
+</body>
+
+</html>
